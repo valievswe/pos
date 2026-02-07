@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Do'kondor</title>
+    <script type="module" defer src="./renderer/main.js"></script>
+    <script type="module" defer src="./renderer/nav.js"></script>
+    <link rel="stylesheet" href="../assets/styles/main.css" />
+  </head>
+  <body>
+    <div class="container">
+      <div class="sidebar">
+        <h1 class="sidebar_title">Do'kondor</h1>
+        <ul class="menu">
+          <li class="menu_item">
+            <button id="open-product-page">Mahsulotlar</button>
+          </li>
+          <li class="menu_item">
+            <button id="open-sales">Sotish</button>
+          </li>
+          <li class="menu_item">
+            <button id="open-reports">Hisobot</button>
+          </li>
+
+          <li class="menu_item">
+            <button id="open-debts">Qarzlar</button>
+          </li>
+
+          <footer>
+            <p>
+              &copy;
+              <script>
+                document.write(new Date().getFullYear());
+              </script>
+              Do'kondor - Mahsulotlarni boshqarish tizimi
+            </p>
+            <hr />
+            <p>Muallif: Barkamol</p>
+            <hr />
+            <p>telefon: +998 77 221 56 06</p>
+            <hr />
+            <p>Versiya: 1.0.0</p>
+          </footer>
+        </ul>
+      </div>
+      <div class="main">
+        <h1 class="home_title">Bosh Sahifa</h1>
+        <div class="description_menu">
+          <ul>
+            <li>
+              <strong>Mahsulotlar</strong>
+              <p>
+                Bo'limida siz mahsulotlarni qo'shishingiz, o'zgartirishingiz va
+                o'chirishingiz mumkin.
+              </p>
+              <img
+                class="section_images"
+                src="../assets/images/addproduct.png"
+                alt="addproduct page"
+              />
+            </li>
+            <li>
+              <strong>Sotish</strong>
+              <p>
+                Bo'limida siz mahsulotlarni sotishingiz va sotilgan mahsulotlar
+                haqida hisobot olishingiz mumkin. Sotuv bo'limida mahsulotlar
+                sotilgandan keyin ombordan o'chiriladi.
+              </p>
+              <img class="section_images" src="../assets/images/sales.png"
+              alt="sales page"
+            </li>
+
+            <li>
+              <strong>Hisobot</strong>
+              <p>
+                Bo'limida siz sotilgan mahsulotlar haqida hisobot olishingiz
+                mumkin.
+              </p>
+              <img class="section_images" src="../assets/images/report.png"
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

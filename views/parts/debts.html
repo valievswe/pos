@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="uz">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Qarzlar Sahifasi</title>
+    <style>
+      /* --- GLOBAL STYLES & VARIABLES --- */
+      :root {
+        --primary-color: #007bff;
+        --success-color: #28a745;
+        --danger-color: #dc3545;
+        --warning-color: #ffc107;
+        --dark-color: #343a40;
+        --light-color: #f8f9fa;
+        --border-color: #dee2e6;
+        --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      }
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          "Helvetica Neue", Arial, sans-serif;
+        background-color: #f4f7f6;
+        color: var(--dark-color);
+        margin: 0;
+      }
+
+      /* --- MAIN CONTAINER & HEADERS --- */
+      .debt-container {
+        padding: 20px;
+        max-width: 1200px;
+        margin: auto;
+      }
+      .debt-container h1 {
+        color: var(--dark-color);
+        font-weight: 700;
+        margin-bottom: 30px;
+        text-align: center;
+        border-bottom: 2px solid var(--primary-color);
+        padding-bottom: 10px;
+        display: inline-block;
+      }
+      .debt-container > div:first-of-type {
+        /* Centers the H1 */
+        text-align: center;
+      }
+      .form-section,
+      .list-section {
+        background: white;
+        padding: 25px 30px;
+        border-radius: 12px;
+        margin-bottom: 30px;
+        box-shadow: var(--shadow);
+      }
+      .form-section h2,
+      .list-section h2 {
+        margin-top: 0;
+        margin-bottom: 25px;
+        color: var(--dark-color);
+        font-size: 1.5em;
+      }
+
+      /* --- FORM STYLES --- */
+      .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 25px;
+      }
+      .form-group {
+        display: flex;
+        flex-direction: column;
+      }
+      .form-group label {
+        margin-bottom: 8px;
+        font-weight: 600;
+        color: #495057;
+        font-size: 0.9em;
+      }
+      .form-group input,
+      .form-group textarea {
+        padding: 12px 15px;
+        border: 1px solid var(--border-color);
+        border-radius: 6px;
+        font-size: 1em;
+        transition: border-color 0.3s, box-shadow 0.3s;
+      }
+      .form-group input:focus,
+      .form-group textarea:focus {
+        outline: none;
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.15);
+      }
+
+      /* --- SUBMIT BUTTON --- */
+      #add-debt-form button[type="submit"] {
+        margin-top: 25px;
+        padding: 12px 25px;
+        background-color: var(--primary-color);
+        color: white;
+        border: none;
+        border-radius: 6px;
+        font-size: 1.1em;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 0.3s, transform 0.2s;
+      }
+      #add-debt-form button[type="submit"]:hover {
+        background-color: #0056b3;
+        transform: translateY(-2px);
+      }
+
+      /* --- DEBT LIST STYLES --- */
+      .debt-list-header,
+      .debt-list-item {
+        display: grid;
+        grid-template-columns: 2fr 3fr 1.5fr 1fr 1.5fr;
+        gap: 20px;
+        padding: 15px;
+        align-items: center;
+        border-bottom: 1px solid var(--border-color);
+      }
+      .debt-list-header {
+        font-weight: 700;
+        color: #6c757d;
+        background-color: var(--light-color);
+        border-top-left-radius: 8px;
+        border-top-right-radius: 8px;
+      }
+      .debt-list-item {
+        transition: background-color 0.2s;
+      }
+      .debt-list-item:hover {
+        background-color: #fdfdfe;
+      }
+      .debt-list-item:last-child {
+        border-bottom: none;
+      }
+      .debt-customer-info small {
+        color: #6c757d;
+        font-size: 0.85em;
+      }
+      .debt-amount-info strong {
+        font-size: 1.1em;
+        color: var(--danger-color);
+      }
+      .debt-amount-info small {
+        color: #6c757d;
+        font-size: 0.8em;
+      }
+      .debt-actions button {
+        padding: 8px 12px;
+        border-radius: 5px;
+        border: none;
+        cursor: pointer;
+        font-weight: 500;
+        margin-right: 8px;
+        transition: opacity 0.2s;
+      }
+      .debt-actions button:hover {
+        opacity: 0.85;
+      }
+      .debt-pay-btn {
+        background-color: var(--success-color);
+        color: white;
+      }
+      .debt-delete-btn {
+        background-color: var(--danger-color);
+        color: white;
+      }
+
+      .modal {
+        display: none; /* Hidden by default */
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.6);
+        animation: fadeIn 0.3s ease;
+        /* This will be overridden to 'flex' by JS to show it */
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+
+      .modal-content {
+        background-color: white;
+        margin: auto; /* Centers the modal vertically and horizontally */
+        padding: 30px;
+        border-radius: 10px;
+        width: 90%;
+        max-width: 500px; /* A good width for prompts */
+        animation: slideIn 0.3s ease;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      }
+
+      @keyframes slideIn {
+        from {
+          transform: translateY(-50px);
+          opacity: 0;
+        }
+        to {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+
+      .modal-content h3 {
+        margin: 0 0 15px 0;
+        color: var(--dark-color);
+        text-align: center;
+      }
+
+      .modal-content p {
+        text-align: center;
+        font-size: 1.1em;
+        margin-bottom: 25px;
+      }
+
+      .close-modal {
+        color: #aaa;
+        float: right;
+        font-size: 32px;
+        font-weight: bold;
+        cursor: pointer;
+        line-height: 1;
+        transition: all 0.2s ease;
+      }
+
+      .close-modal:hover {
+        color: var(--danger-color);
+        transform: rotate(90deg);
+      }
+
+      /* --- Make the modal button use the same style as the main form button --- */
+      .modal-content button {
+        margin-top: 25px;
+        width: 100%; /* Make the button full-width */
+        padding: 12px 25px;
+        background-color: var(--primary-color);
+        color: white;
+        border: none;
+        border-radius: 6px;
+        font-size: 1.1em;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 0.3s, transform 0.2s;
+      }
+
+      .modal-content button:hover {
+        background-color: #0056b3;
+        transform: translateY(-2px);
+      }
+
+      /* --- RESPONSIVE DESIGN --- */
+      @media (max-width: 992px) {
+        .debt-list-header {
+          display: none; /* Hide header on smaller screens */
+        }
+        .debt-list-item {
+          grid-template-columns: 1fr; /* Stack everything vertically */
+          gap: 10px;
+          margin-bottom: 20px;
+          border: 1px solid var(--border-color);
+          border-radius: 8px;
+          box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+        .debt-list-item > div::before {
+          /* Add data labels for context */
+          content: attr(data-label);
+          font-weight: 700;
+          color: #6c757d;
+          margin-right: 10px;
+          display: inline-block;
+          width: 120px;
+        }
+        .debt-actions {
+          grid-column: 1 / -1;
+          text-align: right;
+        }
+      }
+
+      @media (max-width: 768px) {
+        .form-grid {
+          grid-template-columns: 1fr; /* Stack form fields on small screens */
+        }
+        .form-group[style*="grid-column"] {
+          /* Reset grid span */
+          grid-column: auto !important;
+        }
+        .debt-container h1 {
+          font-size: 1.8em;
+        }
+        .form-section h2,
+        .list-section h2 {
+          font-size: 1.3em;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="debt-container">
+      <div><h1>Qarzlar Boshqaruvi</h1></div>
+
+      <!-- Add Debt Form -->
+      <div class="form-section">
+        <h2>Yangi qarz qo'shish</h2>
+        <form id="add-debt-form">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="customer-name">Mijoz Ismi</label>
+              <input
+                type="text"
+                id="customer-name"
+                required
+                placeholder="Masalan, Abdulla aka"
+              />
+            </div>
+            <div class="form-group">
+              <label for="customer-phone">Telefon Raqami</label>
+              <input
+                type="text"
+                id="customer-phone"
+                required
+                placeholder="+998 90 123 45 67"
+              />
+            </div>
+            <div class="form-group" style="grid-column: 1 / -1">
+              <label for="debt-description">Sotuv tavsifi (nima oldi)</label>
+              <textarea
+                id="debt-description"
+                rows="2"
+                required
+                placeholder="2ta non, 1ta Cola, 0.5kg shakar..."
+              ></textarea>
+            </div>
+            <div class="form-group">
+              <label for="debt-amount">Qarz Miqdori (so'm)</label>
+              <input
+                type="number"
+                id="debt-amount"
+                required
+                placeholder="25000"
+              />
+            </div>
+            <div class="form-group">
+              <label for="debt-due-date">To'lash Sanasi</label>
+              <input type="date" id="debt-due-date" required />
+            </div>
+          </div>
+          <button type="submit">Qarzni Saqlash</button>
+        </form>
+      </div>
+
+      <!-- List of Active Debts -->
+      <div class="list-section">
+        <h2>Aktiv qarzlar ro'yxati</h2>
+        <div id="debt-list-container">
+          <!-- The JS will render the header and items here -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Make sure the script path is correct for your project structure -->
+    <script type="module" defer src="../renderer/debts.js"></script>
+  </body>
+</html>

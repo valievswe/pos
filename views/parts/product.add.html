@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="uz">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mahsulot boshqaruvi - Barcode bilan</title>
+    <style>
+      /* 
+      ========================================
+      CSS Variables & Global Styles
+      ========================================
+      */
+      :root {
+        --primary-color: #007bff;
+        --success-color: #28a745;
+        --danger-color: #dc3545;
+        --warning-color: #ffc107;
+        --info-color: #17a2b8;
+        --secondary-color: #6c757d;
+
+        --text-dark: #212529;
+        --text-medium: #495057;
+        --text-light: #6c757d;
+
+        --bg-light: #f8f9fa;
+        --bg-white: #ffffff;
+        --border-color: #dee2e6;
+        --border-radius-sm: 4px;
+        --border-radius-md: 8px;
+
+        --shadow: 0 2px 4px rgba(0, 0, 0, 0.07);
+        --transition: all 0.2s ease-in-out;
+      }
+
+      h1,
+      h2,
+      h3,
+      h4 {
+        color: var(--text-medium);
+        margin-bottom: 0.8em;
+      }
+
+      h1 {
+        margin-bottom: 20px;
+        font-size: 2em;
+      }
+
+      h2 {
+        margin-top: 0;
+        font-size: 1.5em;
+      }
+
+      h3 {
+        margin-top: 0;
+        font-size: 1.25em;
+      }
+
+      h4 {
+        margin-top: 0;
+        font-size: 1.1em;
+      }
+
+      button,
+      input,
+      select {
+        font-family: inherit;
+        font-size: 1rem;
+      }
+
+      /* 
+      ========================================
+      General Button Styles
+      ========================================
+      */
+      button {
+        padding: 10px 16px;
+        border: none;
+        border-radius: var(--border-radius-sm);
+        cursor: pointer;
+        font-weight: 500;
+        transition: var(--transition);
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        text-align: center;
+      }
+
+      button:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      }
+
+      button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+
+      /* 
+      ========================================
+      Panels & Sections
+      ========================================
+      */
+      .card {
+        background: var(--bg-white);
+        border: 1px solid var(--border-color);
+        border-radius: var(--border-radius-md);
+        padding: 20px;
+        margin-bottom: 20px;
+        box-shadow: var(--shadow);
+      }
+
+      .barcode-settings-panel {
+        background: var(--bg-light);
+        padding: 20px;
+        border: 1px solid var(--border-color);
+        border-radius: var(--border-radius-md);
+        margin-bottom: 20px;
+      }
+
+      .barcode-status-panel {
+        background: #fff3cd;
+        border: 1px solid #ffeaa7;
+        color: #856404;
+        padding: 20px;
+        border-radius: var(--border-radius-md);
+        margin-bottom: 20px;
+      }
+
+      .barcode-status-panel h4 {
+        color: #856404;
+      }
+
+      .stat-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 8px 0;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+      }
+      .stat-item:last-child {
+        border-bottom: none;
+      }
+      .stat-label {
+        font-weight: 500;
+      }
+      .stat-item span {
+        font-weight: bold;
+      }
+
+      /* 
+      ========================================
+      Forms & Inputs
+      ========================================
+      */
+      .enhanced-product-form {
+        background: var(--bg-white);
+        padding: 25px;
+        border-radius: var(--border-radius-md);
+        box-shadow: var(--shadow);
+        margin-bottom: 20px;
+      }
+
+      .form-row {
+        margin-bottom: 15px;
+      }
+
+      .form-row label {
+        display: block;
+        margin-bottom: 5px;
+        font-weight: 500;
+        color: var(--text-medium);
+      }
+
+      .form-row input[type="text"],
+      .form-row input[type="number"],
+      .form-row select {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid var(--border-color);
+        border-radius: var(--border-radius-sm);
+        font-size: 1rem;
+        transition: var(--transition);
+      }
+
+      .form-row input:focus,
+      .form-row select:focus {
+        outline: none;
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.25);
+      }
+
+      .barcode-form-section {
+        background: var(--bg-light);
+        padding: 15px;
+        border-radius: var(--border-radius-sm);
+        margin: 20px 0;
+        border: 1px solid #e9ecef;
+      }
+
+      .barcode-form-section .form-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .barcode-form-section label {
+        margin-bottom: 0;
+      }
+      .barcode-form-section input[type="number"] {
+        max-width: 100px;
+      }
+
+      #submit-btn {
+        background-color: var(--success-color);
+        color: white;
+        padding: 12px 24px;
+        font-size: 1.1rem;
+        width: 100%;
+      }
+
+      /* 
+      ========================================
+      Barcode Settings
+      ========================================
+      */
+      .settings-row {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 15px;
+        flex-wrap: wrap;
+      }
+      .settings-row label {
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .settings-row select,
+      .settings-row input[type="number"] {
+        padding: 8px 12px;
+        border: 1px solid #ced4da;
+        border-radius: var(--border-radius-sm);
+        flex-grow: 1;
+        max-width: 250px;
+      }
+      .settings-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 20px;
+      }
+      #test-barcode-btn {
+        background-color: var(--info-color);
+        color: white;
+      }
+      #generate-all-barcodes-btn {
+        background-color: var(--success-color);
+        color: white;
+      }
+      #refresh-printers-btn {
+        background-color: var(--secondary-color);
+        color: white;
+      }
+
+      /* 
+      ========================================
+      Filter & Bulk Actions
+      ========================================
+      */
+      .controls {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+      }
+      .controls input,
+      .controls select {
+        padding: 8px 12px;
+        border: 1px solid var(--border-color);
+        border-radius: var(--border-radius-sm);
+        background-color: var(--bg-white);
+      }
+      .controls input[type="text"] {
+        flex: 1;
+        min-width: 200px;
+      }
+
+      .bulk-operations-enhanced {
+        background: var(--bg-light);
+        padding: 15px;
+        border-radius: var(--border-radius-md);
+        margin-bottom: 20px;
+      }
+      .bulk-basic,
+      .bulk-barcode {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .bulk-barcode {
+        margin-top: 15px;
+      }
+      .bulk-basic label {
+        font-weight: 500;
+      }
+
+      .bulk-operations-enhanced button {
+        padding: 8px 12px;
+        font-size: 0.9rem;
+      }
+
+      #delete-selected-btn {
+        background-color: var(--danger-color);
+        color: white;
+      }
+      #export-csv-btn,
+      #bulk-generate-barcodes-btn {
+        background-color: var(--success-color);
+        color: white;
+      }
+      #show-stats-btn,
+      #bulk-print-barcodes-btn {
+        background-color: var(--primary-color);
+        color: white;
+      }
+      #export-barcodes-btn {
+        background-color: var(--secondary-color);
+        color: white;
+      }
+
+      /* 
+      ========================================
+      Pagination
+      ========================================
+      */
+      .pagination-controls {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin: 20px 0;
+        flex-wrap: wrap;
+        gap: 15px;
+        padding: 10px;
+        background-color: var(--bg-white);
+        border-radius: var(--border-radius-md);
+      }
+      .pagination-info,
+      .pagination-size {
+        font-weight: 500;
+        color: var(--text-light);
+      }
+      .pagination-nav {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+      .pagination-nav button {
+        padding: 8px 12px;
+        border: 1px solid var(--border-color);
+        background: white;
+        color: var(--primary-color);
+      }
+      .pagination-nav button:hover:not(:disabled) {
+        background-color: #e9ecef;
+      }
+      .pagination-nav button:disabled {
+        color: var(--text-light);
+        background-color: var(--bg-light);
+      }
+      .pagination-nav button.active {
+        background-color: var(--primary-color);
+        color: white;
+        border-color: var(--primary-color);
+      }
+      #page-numbers,
+      #page-numbers-bottom {
+        display: flex;
+        gap: 5px;
+      }
+
+      /* 
+      ========================================
+      Product List & Items
+      ========================================
+      */
+      .enhanced-product-list {
+        background: var(--bg-white);
+        border-radius: var(--border-radius-md);
+        overflow: hidden;
+        box-shadow: var(--shadow);
+      }
+
+      .product-item {
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        gap: 20px;
+        align-items: start;
+        padding: 20px;
+        border-bottom: 1px solid var(--border-color);
+        transition: var(--transition);
+      }
+      .product-item:hover {
+        background-color: #fcfdff;
+        transform: scale(1.01);
+      }
+      .product-item:last-child {
+        border-bottom: none;
+      }
+      .product-item input[type="checkbox"] {
+        margin-top: 8px;
+        width: 18px;
+        height: 18px;
+      }
+
+      .product-info {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .product-name {
+        font-size: 1.2em;
+        font-weight: bold;
+        color: var(--text-dark);
+      }
+      .product-details,
+      .product-pricing {
+        color: var(--text-light);
+        font-size: 0.9em;
+      }
+      .product-pricing strong {
+        color: var(--text-medium);
+        font-weight: 600;
+      }
+
+      /* Barcode info within product item */
+      .barcode-info {
+        margin-top: 10px;
+        padding: 8px 12px;
+        background: var(--bg-light);
+        border-radius: var(--border-radius-sm);
+        font-size: 0.9em;
+        border-left: 4px solid;
+      }
+      .barcode-exists {
+        border-color: var(--success-color);
+        color: var(--success-color);
+        font-weight: 500;
+      }
+      .barcode-missing {
+        border-color: var(--danger-color);
+        color: var(--danger-color);
+        font-weight: 500;
+      }
+      .barcode-printed {
+        color: var(--info-color);
+        font-size: 0.8em;
+        display: block;
+        margin-top: 5px;
+      }
+
+      /* Actions for each product */
+      .product-actions {
+        width: 500px;
+        display: flex;
+        /* flex-direction: column; */
+        gap: 8px;
+        align-items: flex-start;
+        justify-content: flex-start;
+      }
+      .product-actions button {
+        padding: 6px 12px;
+        font-size: 0.9em;
+        width: 100%;
+        justify-content: center;
+      }
+      .print-barcode-button {
+        background-color: var(--primary-color);
+        color: white;
+      }
+      .generate-barcode-button {
+        background-color: var(--success-color);
+        color: white;
+      }
+      .edit-button {
+        background-color: var(--warning-color);
+        color: var(--text-dark);
+      }
+      .delete-button {
+        background-color: var(--danger-color);
+        color: white;
+      }
+
+      .edit-form {
+        grid-column: 1 / -1; /* Span all columns */
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+        gap: 10px;
+        padding: 15px;
+        background-color: var(--bg-light);
+        border-radius: var(--border-radius-md);
+        margin-top: 10px;
+      }
+      .edit-form input,
+      .edit-form select {
+        padding: 8px;
+        border: 1px solid var(--border-color);
+        border-radius: var(--border-radius-sm);
+      }
+      .edit-form .edit-form-actions {
+        grid-column: 1 / -1;
+        display: flex;
+        gap: 10px;
+        justify-content: flex-end;
+      }
+      .edit-form button {
+        padding: 8px 16px;
+      }
+      .edit-form button[type="submit"] {
+        background-color: var(--success-color);
+        color: white;
+      }
+      .cancel-edit {
+        background-color: var(--secondary-color);
+        color: white;
+      }
+
+      /* 
+      ========================================
+      Alert
+      ========================================
+      */
+      #custom-alert {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        padding: 15px 25px;
+        border-radius: var(--border-radius-sm);
+        font-weight: 500;
+        z-index: 1000;
+        display: none;
+        color: white;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        /* JS will add a class like .alert-success or .alert-danger */
+      }
+      .alert-success {
+        background-color: var(--success-color);
+      }
+      .alert-danger {
+        background-color: var(--danger-color);
+      }
+      .alert-info {
+        background-color: var(--info-color);
+      }
+
+      /* 
+      ========================================
+      Responsive Design
+      ========================================
+      */
+      @media (max-width: 992px) {
+        .product-item {
+          grid-template-columns: auto 1fr;
+        }
+        .product-actions {
+          grid-column: 2 / 3;
+          grid-row: 2 / 3;
+          flex-direction: row;
+          align-items: center;
+          margin-top: 15px;
+        }
+        .product-actions button {
+          width: auto;
+          flex-grow: 1;
+        }
+      }
+
+      @media (max-width: 768px) {
+        .container {
+          padding: 0 10px;
+        }
+
+        h1 {
+          font-size: 1.8em;
+        }
+
+        .controls,
+        .bulk-basic,
+        .settings-row,
+        .settings-actions {
+          flex-direction: column;
+          align-items: stretch;
+        }
+        .controls input,
+        .controls select,
+        .settings-actions button {
+          width: 100%;
+        }
+        .settings-row select {
+          max-width: 100%;
+        }
+
+        .pagination-controls {
+          flex-direction: column;
+          align-items: center;
+          text-align: center;
+        }
+        .pagination-nav {
+          width: 100%;
+          justify-content: center;
+        }
+
+        .product-item {
+          grid-template-columns: 1fr;
+          gap: 15px;
+        }
+
+        .product-item input[type="checkbox"] {
+          position: absolute;
+          top: 20px;
+          right: 20px;
+        }
+
+        .product-info {
+          padding-right: 30px; /* space for checkbox */
+        }
+
+        .product-actions {
+          grid-column: 1 / -1;
+          grid-row: auto;
+          flex-direction: column;
+          align-items: stretch;
+        }
+        .product-actions button {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Alert container -->
+    <div id="custom-alert"></div>
+
+    <h1>📦 Mahsulot boshqaruvi</h1>
+
+    <!-- Barcode Settings Panel -->
+    <div class="barcode-settings-panel">
+      <h3>📱 Shtrix-kod sozlamalari</h3>
+
+      <div class="settings-row">
+        <label for="printer-select">Printer tanlang:</label>
+        <select id="printer-select">
+          <option value="">Printer tanlang...</option>
+        </select>
+        <button type="button" id="refresh-printers-btn">🔄 Yangilash</button>
+      </div>
+
+      <div class="settings-row">
+        <label>
+          <input type="checkbox" id="auto-print-checkbox" />
+          Mahsulot qo'shganda avtomatik chop etish
+        </label>
+      </div>
+
+      <div class="settings-row">
+        <label>
+          <input type="checkbox" id="auto-generate-checkbox" checked />
+          Avtomatik barcode yaratish
+        </label>
+      </div>
+
+      <div class="settings-actions">
+        <button type="button" id="test-barcode-btn">🧪 Test chop etish</button>
+        <button type="button" id="generate-all-barcodes-btn">
+          📱 Hammasi uchun barcode
+        </button>
+      </div>
+    </div>
+
+    <div class="card">
+      <!-- Barcode Status Panel -->
+      <div class="barcode-status-panel">
+        <h4>📊 Shtrix-kod holati</h4>
+        <div id="barcode-stats">
+          <div class="stat-item">
+            <span class="stat-label">Barcode bor:</span>
+            <span id="barcode-count-with">0</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Barcode yo'q:</span>
+            <span id="barcode-count-without">0</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Chop etilgan:</span>
+            <span id="barcode-count-printed">0</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Enhanced Product Form -->
+    <form id="productForm" class="enhanced-product-form">
+      <h2>📦 Yangi mahsulot qo'shish</h2>
+
+      <div class="form-row">
+        <label for="name">Mahsulot nomi:</label>
+        <input
+          type="text"
+          id="name"
+          placeholder="Mahsulot nomini kiriting"
+          required
+        />
+      </div>
+
+      <div class="form-row">
+        <label for="cost-price">Tan narxi (ixtiyoriy):</label>
+        <input type="number" id="cost-price" step="0.01" placeholder="0.00" />
+      </div>
+
+      <div class="form-row">
+        <label for="sell-price">Sotuv narxi:</label>
+        <input
+          type="number"
+          id="sell-price"
+          step="0.01"
+          placeholder="0.00"
+          required
+        />
+      </div>
+
+      <div class="form-row">
+        <label for="quantity">Miqdori:</label>
+        <input type="number" id="quantity" step="1" placeholder="0" required />
+      </div>
+
+      <div class="form-row">
+        <label for="unit">Birlik:</label>
+        <select id="unit" required>
+          <option value="ta">dona</option>
+          <option value="kg">kg</option>
+          <option value="liter">litr</option>
+          <option value="m">metr</option>
+          <option value="m2">m²</option>
+          <option value="pack">qadoq</option>
+        </select>
+      </div>
+
+      <!-- Barcode-specific options -->
+      <div class="barcode-form-section">
+        <h4>📱 Shtrix-kod sozlamalari</h4>
+
+        <div class="form-row">
+          <label for="print-after-create">
+            <input type="checkbox" id="print-after-create" checked />
+            Yaratgandan keyin darhol chop etish
+          </label>
+        </div>
+
+        <div class="form-row">
+          <label for="form-print-copies">Chop etish nusxalari:</label>
+          <input
+            type="number"
+            id="form-print-copies"
+            value="1"
+            min="1"
+            max="50"
+          />
+        </div>
+      </div>
+
+      <button type="submit" id="submit-btn">➕ Mahsulot qo'shish</button>
+    </form>
+
+    <!-- Search and Filter Controls -->
+    <div class="controls card">
+      <input type="text" id="search-input" placeholder="Qidirish..." />
+
+      <select id="unit-filter">
+        <option value="">Barcha birliklar</option>
+        <option value="ta">dona</option>
+        <option value="kg">kg</option>
+        <option value="liter">litr</option>
+        <option value="m">metr</option>
+        <option value="m2">m²</option>
+        <option value="pack">qadoq</option>
+      </select>
+
+      <select id="sort-by">
+        <option value="name">Nom bo'yicha</option>
+        <option value="price">Narx bo'yicha</option>
+        <option value="quantity">Miqdor bo'yicha</option>
+        <option value="total">Jami qiymat bo'yicha</option>
+      </select>
+
+      <select id="sort-order">
+        <option value="asc">O'sish tartibida</option>
+        <option value="desc">Kamayish tartibida</option>
+      </select>
+    </div>
+
+    <!-- Enhanced Bulk Operations -->
+    <div class="bulk-operations-enhanced card">
+      <div class="bulk-basic">
+        <input type="checkbox" id="select-all-checkbox" />
+        <label for="select-all-checkbox">Barchasini tanlash</label>
+
+        <button id="delete-selected-btn">🗑️ Tanlanganlarni o'chirish</button>
+        <button id="export-csv-btn">📊 CSV export</button>
+        <button id="show-stats-btn">📈 Statistika</button>
+      </div>
+
+      <!-- New barcode operations -->
+      <div class="bulk-barcode">
+        <h4>📱 Shtrix-kod operatsiyalari</h4>
+        <button id="bulk-print-barcodes-btn">
+          🖨️ Tanlanganlarni chop etish
+        </button>
+        <button id="bulk-generate-barcodes-btn">📱 Barcode yaratish</button>
+        <button id="export-barcodes-btn">💾 Barcode ro'yxatini export</button>
+      </div>
+    </div>
+
+    <!-- Pagination Controls (Top) -->
+    <div class="pagination-controls">
+      <div class="pagination-info">
+        <span id="pagination-info-text">0 dan 0 gacha, jami 0 ta</span>
+      </div>
+
+      <div class="pagination-size">
+        <label for="page-size">Sahifada:</label>
+        <select id="page-size">
+          <option value="5">5</option>
+          <option value="10" selected>10</option>
+          <option value="20">20</option>
+          <option value="50">50</option>
+        </select>
+      </div>
+
+      <div class="pagination-nav">
+        <button id="first-page">⏮️</button>
+        <button id="prev-page">⬅️</button>
+        <div id="page-numbers"></div>
+        <button id="next-page">➡️</button>
+        <button id="last-page">⏭️</button>
+      </div>
+    </div>
+
+    <!-- Product List -->
+    <div id="product-list" class="enhanced-product-list">
+      <!-- Products will be dynamically inserted here with barcode info -->
+    </div>
+
+    <!-- Pagination Controls (Bottom) -->
+    <div class="pagination-controls">
+      <div class="pagination-info">
+        <span id="pagination-info-text-bottom">0 dan 0 gacha, jami 0 ta</span>
+      </div>
+
+      <div class="pagination-size">
+        <label for="page-size-bottom">Sahifada:</label>
+        <select id="page-size-bottom">
+          <option value="5">5</option>
+          <option value="10" selected>10</option>
+          <option value="20">20</option>
+          <option value="50">50</option>
+        </select>
+      </div>
+
+      <div class="pagination-nav">
+        <button id="first-page-bottom">⏮️</button>
+        <button id="prev-page-bottom">⬅️</button>
+        <div id="page-numbers-bottom"></div>
+        <button id="next-page-bottom">➡️</button>
+        <button id="last-page-bottom">⏭️</button>
+      </div>
+    </div>
+
+    <!-- Statistics Container (Optional) -->
+    <div id="statistics-container" class="card" style="display: none"></div>
+  </body>
+</html>

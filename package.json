@@ -1,0 +1,121 @@
+{
+  "name": "dukondor",
+  "version": "1.0.0",
+  "description": "Dukondor",
+  "main": "./electron/main.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "build": "electron-builder",
+    "migrate": "node ./electron/migrations.js",
+    "rebuild": "electron-rebuild -f -w better-sqlite3",
+    "dist": "npm run build",
+    "pack": "electron-builder --dir"
+  },
+  "build": {
+    "appId": "com.dukondor.app",
+    "productName": "Dukondor",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "asarUnpack": [
+      "**/node_modules/better-sqlite3/**",
+      "**/node_modules/canvas/**"
+    ],
+    "extraResources": [
+      {
+        "from": "app.db",
+        "to": "app.db"
+      },
+      {
+        "from": "barcode",
+        "to": "barcode"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "./build/D.png"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "icon": "build/icon.icns",
+      "category": "public.app-category.business"
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "deb",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "./build/D.png",
+      "category": "Office"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Dukondor",
+      "displayLanguageSelector": false,
+      "installerLanguages": [
+        "en",
+        "ru"
+      ]
+    },
+    "portable": {
+      "artifactName": "Dukondor-${version}-portable.exe"
+    }
+  },
+  "keywords": [
+    "inventory",
+    "management",
+    "sqlite",
+    "electron"
+  ],
+  "author": "Barkamol SWE",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "electron": "^28.3.0",
+    "electron-builder": "^24.13.3",
+    "electron-rebuild": "^3.2.9"
+  },
+  "dependencies": {
+    "better-sqlite3": "^9.4.3",
+    "canvas": "^3.1.2",
+    "electron-reload": "^2.0.0-alpha.1",
+    "jsbarcode": "^3.12.1"
+  }
+}

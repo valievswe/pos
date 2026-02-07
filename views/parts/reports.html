@@ -1,0 +1,499 @@
+<style>
+  .main-container {
+    width: 100%;
+    margin: auto;
+    padding: 20px;
+    background-color: #ced5db;
+    border-radius: 12px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+  }
+
+  h2 {
+    text-align: center;
+    color: #333;
+    margin-bottom: 10px;
+  }
+
+  .reports-nav {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 30px;
+    padding: 15px;
+    background-color: #f8f9fa;
+    border-radius: 8px;
+    flex-wrap: wrap;
+  }
+
+  .report-tab {
+    padding: 12px 20px;
+    background-color: #fff;
+    border: 2px solid #dee2e6;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    flex: 1;
+    text-align: center;
+    min-width: 150px;
+  }
+
+  .report-tab:hover {
+    background-color: #e9ecef;
+  }
+
+  .report-tab.active {
+    background-color: #007bff;
+    color: white;
+    border-color: #007bff;
+  }
+
+  .date-filter {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 20px;
+    padding: 15px;
+    background-color: #f8f9fa;
+    border-radius: 8px;
+    flex-wrap: wrap;
+  }
+
+  .date-filter input,
+  .date-filter button {
+    padding: 8px 12px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+  }
+
+  .date-filter button {
+    background-color: #007bff;
+    color: white;
+    cursor: pointer;
+    font-weight: 500;
+  }
+
+  .date-filter button:hover {
+    background-color: #0056b3;
+  }
+
+  .report-section {
+    display: none;
+    animation: fadeIn 0.3s ease-in;
+  }
+
+  .report-section.active {
+    display: block;
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* Summary Cards */
+  .summary-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+    margin-bottom: 30px;
+  }
+
+  .summary-card {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 20px;
+    border-radius: 12px;
+    text-align: center;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  }
+
+  .summary-card.revenue {
+    background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+  }
+
+  .summary-card.profit {
+    background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+    color: #333;
+  }
+
+  .summary-card.cost {
+    background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+    color: #333;
+  }
+
+  .card-value {
+    font-size: 28px;
+    font-weight: bold;
+    margin-bottom: 5px;
+  }
+
+  .card-label {
+    font-size: 14px;
+    opacity: 0.9;
+  }
+
+  /* Tables */
+  .report-table {
+    width: 100%;
+    background: white;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    margin-bottom: 20px;
+  }
+
+  .report-table table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .report-table th {
+    background-color: #343a40;
+    color: white;
+    padding: 15px;
+    text-align: left;
+    font-weight: 600;
+  }
+
+  .report-table td {
+    padding: 12px 15px;
+    border-bottom: 1px solid #eee;
+  }
+
+  .report-table tr:hover {
+    background-color: #f8f9fa;
+  }
+
+  .report-table tr:nth-child(even) {
+    background-color: #f9f9f9;
+  }
+
+  /* Status badges */
+  .status-badge {
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+
+  .status-out-of-stock {
+    background-color: #dc3545;
+    color: white;
+  }
+
+  .status-low-stock {
+    background-color: #ffc107;
+    color: #333;
+  }
+
+  .status-in-stock {
+    background-color: #28a745;
+    color: white;
+  }
+
+  /* Profit indicators */
+  .profit-positive {
+    color: #28a745;
+    font-weight: 600;
+  }
+
+  .profit-negative {
+    color: #dc3545;
+    font-weight: 600;
+  }
+
+  .profit-neutral {
+    color: #6c757d;
+  }
+
+  .custom-alert {
+    background-color: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+    padding: 12px 16px;
+    border-radius: 6px;
+    margin-bottom: 15px;
+    font-size: 15px;
+    display: none;
+    animation: fadeIn 0.3s ease-in-out;
+  }
+
+  .custom-alert.success {
+    background-color: #d4edda;
+    color: #155724;
+    border-color: #c3e6cb;
+  }
+
+  .custom-alert.info {
+    background-color: #d1ecf1;
+    color: #0c5460;
+    border-color: #bee5eb;
+  }
+
+  .export-buttons {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .export-btn {
+    padding: 10px 20px;
+    background-color: #17a2b8;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 500;
+  }
+
+  .export-btn:hover {
+    background-color: #138496;
+  }
+
+  .no-data {
+    text-align: center;
+    padding: 40px;
+    color: #6c757d;
+    font-style: italic;
+  }
+
+  @media (max-width: 768px) {
+    .reports-nav {
+      flex-direction: column;
+    }
+
+    .report-tab {
+      min-width: auto;
+    }
+
+    .date-filter {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .summary-cards {
+      grid-template-columns: 1fr;
+    }
+
+    .report-table {
+      overflow-x: auto;
+    }
+
+    .export-buttons {
+      flex-direction: column;
+    }
+  }
+</style>
+
+<div class="main-container">
+  <div id="custom-alert" style="display: none" class="custom-alert"></div>
+
+  <h2>Hisobotlar</h2>
+
+  <!-- Report Navigation -->
+  <div class="reports-nav">
+    <div class="report-tab active" data-tab="financial">Moliyaviy hisobot</div>
+    <div class="report-tab" data-tab="inventory">Ombor hisoboti</div>
+    <div class="report-tab" data-tab="movements">Harakat tarixi</div>
+    <div class="report-tab" data-tab="comparison">Taqqoslash</div>
+  </div>
+
+  <!-- Date Filter -->
+  <div class="date-filter">
+    <label>Sanadan:</label>
+    <input type="date" id="report-start-date" />
+    <label>Sanagacha:</label>
+    <input type="date" id="report-end-date" />
+    <button id="apply-filter-btn">Filtrlash</button>
+    <button id="clear-filter-btn">Tozalash</button>
+    <button id="this-month-btn">Bu oy</button>
+    <button id="last-month-btn">O'tgan oy</button>
+  </div>
+
+  <!-- Financial Report Section -->
+  <div id="financial-report" class="report-section active">
+    <!-- Summary Cards -->
+    <div class="summary-cards">
+      <div class="summary-card revenue">
+        <div class="card-value" id="total-revenue">0 so'm</div>
+        <div class="card-label">Jami daromad</div>
+      </div>
+      <div class="summary-card cost">
+        <div class="card-value" id="total-cost">0 so'm</div>
+        <div class="card-label">Jami xarajat</div>
+      </div>
+      <div class="summary-card profit">
+        <div class="card-value" id="total-profit">0 so'm</div>
+        <div class="card-label">Jami foyda</div>
+      </div>
+      <div class="summary-card">
+        <div class="card-value" id="total-transactions">0</div>
+        <div class="card-label">Jami sotuvlar</div>
+      </div>
+      <div class="summary-card profit">
+        <div class="card-value" id="profit-margin">0%</div>
+        <div class="card-label">Foyda foizi</div>
+      </div>
+    </div>
+
+    <!-- Export Buttons -->
+    <div class="export-buttons">
+      <button id="export-financial-btn" class="export-btn">
+        Moliyaviy hisobotni eksport qilish
+      </button>
+    </div>
+
+    <!-- Products Performance Table -->
+    <div class="report-table">
+      <h3 style="padding: 15px; margin: 0; background-color: #f8f9fa">
+        Mahsulotlar bo'yicha natijalar
+      </h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Mahsulot nomi</th>
+            <th>Sotuvlar soni</th>
+            <th>Jami miqdor</th>
+            <th>Jami xarajat</th>
+            <th>Jami daromad</th>
+            <th>Jami foyda</th>
+            <th>Foyda foizi</th>
+          </tr>
+        </thead>
+        <tbody id="products-table-body">
+          <!-- Products data will be loaded here -->
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Daily Summary Table -->
+    <div class="report-table">
+      <h3 style="padding: 15px; margin: 0; background-color: #f8f9fa">
+        Kunlik hisobot
+      </h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Sana</th>
+            <th>Sotuvlar soni</th>
+            <th>Kunlik xarajat</th>
+            <th>Kunlik daromad</th>
+            <th>Kunlik foyda</th>
+          </tr>
+        </thead>
+        <tbody id="daily-table-body">
+          <!-- Daily data will be loaded here -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Inventory Report Section -->
+  <div id="inventory-report" class="report-section">
+    <!-- Inventory Summary Cards -->
+    <div class="summary-cards">
+      <div class="summary-card">
+        <div class="card-value" id="total-products">0</div>
+        <div class="card-label">Jami mahsulotlar</div>
+      </div>
+      <div class="summary-card cost">
+        <div class="card-value" id="out-of-stock">0</div>
+        <div class="card-label">Tugagan mahsulotlar</div>
+      </div>
+      <div class="summary-card profit">
+        <div class="card-value" id="low-stock">0</div>
+        <div class="card-label">Kam qolgan mahsulotlar</div>
+      </div>
+      <div class="summary-card revenue">
+        <div class="card-value" id="inventory-value">0 so'm</div>
+        <div class="card-label">Ombor qiymati</div>
+      </div>
+    </div>
+
+    <!-- Export Buttons -->
+    <div class="export-buttons">
+      <button id="export-inventory-btn" class="export-btn">
+        Ombor hisobotini eksport qilish
+      </button>
+    </div>
+
+    <!-- Inventory Table -->
+    <div class="report-table">
+      <h3 style="padding: 15px; margin: 0; background-color: #f8f9fa">
+        Ombor holati
+      </h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Mahsulot nomi</th>
+            <th>Miqdor</th>
+            <th>Tan narxi</th>
+            <th>Sotuv narxi</th>
+            <th>Ombor qiymati</th>
+            <th>Holat</th>
+            <th>Jami sotilgan</th>
+            <th>Oxirgi sotuv</th>
+          </tr>
+        </thead>
+        <tbody id="inventory-table-body">
+          <!-- Inventory data will be loaded here -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Movements Report Section -->
+  <div id="movements-report" class="report-section">
+    <div class="report-table">
+      <h3 style="padding: 15px; margin: 0; background-color: #f8f9fa">
+        Mahsulot harakatlari tarixi
+      </h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Sana</th>
+            <th>Mahsulot nomi</th>
+            <th>Harakat turi</th>
+            <th>Miqdor o'zgarishi</th>
+            <th>Oldingi miqdor</th>
+            <th>Yangi miqdor</th>
+            <th>Izoh</th>
+          </tr>
+        </thead>
+        <tbody id="movements-table-body">
+          <!-- Movements data will be loaded here -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Comparison Report Section -->
+  <div id="comparison-report" class="report-section">
+    <div class="report-table">
+      <h3 style="padding: 15px; margin: 0; background-color: #f8f9fa">
+        Davrlar taqqoslashi
+      </h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Ko'rsatkich</th>
+            <th>Oldingi davr</th>
+            <th>Joriy davr</th>
+            <th>O'zgarish</th>
+            <th>O'zgarish foizi</th>
+          </tr>
+        </thead>
+        <tbody id="comparison-table-body">
+          <!-- Comparison data will be loaded here -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
